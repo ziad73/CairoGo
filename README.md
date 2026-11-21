@@ -1,10 +1,5 @@
 # CairoGo — Team Project (Fall 2026)
 
-Private team repository: https://github.com/your-org/cairogo-team
-
-> Keep this repository **private** and add only the five team members.
-> Individual Parts 0 and 4 are **not** stored here.
-
 ## Team
 
 | # | Student ID | Role | Primary tasks |
