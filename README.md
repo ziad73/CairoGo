@@ -1,16 +1,18 @@
 # CairoGo — Team Project (Fall 2026)
 
+Private team repository: https://github.com/ziad73/CairoGo
+
 ## Team
 
 | # | Student ID | Role | Primary tasks |
 |---|---|---|---|
-| 1 | `<leader ID>` | Leader | Task 1 audit, `results.json` integration, coordination |
+| 1 | `20230152` | Leader | Task 1 audit, `results.json` integration, coordination |
 | 2 | `<ID>` | Modeling | Task 2 missingness, Task 3/3b models, Task 6 recent period |
 | 3 | `<ID>` | Unsupervised | Task 4 segments, Task 5 Local-k, dashboard |
 | 4 | `<ID>` | Production | Task 8 `predict.py`, Part 2 analysis, dashboard data |
 | 5 | `<ID>` | Decisions & API | Task 7 reviews, Part 2 `policy.py`, FastAPI + Docker |
 
-Put the leader first and keep `team.csv` identical to this roster.
+Put the leader first and keep `team.csv` identical to this roster. Replace each `<ID>` and add the remaining rows to `team.csv` as members confirm.
 
 ## Data setup (local only, never committed)
 
@@ -32,6 +34,19 @@ data/CairoGo_pack_vXX/
 The pack version is the leader's `last4 % 25`. `data/` is gitignored and must
 never appear in the submission ZIP.
 
+## Validation contract (pack v02)
+
+M1 fixes this so every model is comparable:
+
+- Sort `trips.csv` by `request_ts`; train on the earliest **80%**, validate on the latest **20%**.
+- For pack v02: train **21,570** rows; validation **5,393** rows; first validation request `2026-08-04 19:01:02`; validation failures **1,044**.
+- Use `prep.add_zone_features()` and `prep.fix_distance_units()`.
+- Use request-time columns only. Drop `actual_trip_time_min`, `cancel_reason`, `fare_final`, `support_ticket_flag`; the target is `request_failed`.
+- Never tune on `holdout_inputs.csv`. Use `recent_labelled.csv` only for Task 6.
+- Recall@15: sort by `p_fail` descending, break ties by `trip_id` ascending, take `floor(0.15 * N)`.
+- Cost: `(4 * FN + FP) / n` at threshold `0.2`.
+- Do not edit the audit blocks in `results.json`; coordinate with M1.
+
 ## Layout
 
 ```text
@@ -41,6 +56,7 @@ never appear in the submission ZIP.
 ├── team_analysis.ipynb        required evidence notebook
 ├── results.json               machine-graded answers
 ├── predict.py                 request scorer
+├── prep.py                    shared Task 1 repairs (zones, units)
 ├── policy.py                  decision policy (starter TODOs)
 ├── DECISION_RULES.json        unchanged copy
 ├── holdout_predictions.csv    trip_id,p_fail
@@ -86,7 +102,7 @@ Build the ZIP from the repository root and exclude local data:
 
 ```bash
 zip -r "T_<leaderID>.zip" \
-  README.md team.csv team_analysis.ipynb results.json predict.py policy.py \
+  README.md team.csv team_analysis.ipynb results.json predict.py prep.py policy.py \
   DECISION_RULES.json holdout_predictions.csv segments.csv decisions.csv \
   customer_history.csv models service dashboard
 ```

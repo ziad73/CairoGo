@@ -3,6 +3,9 @@ data/*
 !data/README.md
 work/outputs/
 
+# Local planning notes (not part of the submission)
+TASK1_PLAN.md
+
 # Python / notebooks
 .venv/
 venv/

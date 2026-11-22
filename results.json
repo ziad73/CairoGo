@@ -1,19 +1,33 @@
 {
-  "team_id": "<leader 8-digit ID, string>",
-  "version": null,
+  "team_id": "20230152",
+  "version": 2,
   "self_reported_holdout_recall": null,
   "join": {
-    "unmatched_before": null,
-    "unmatched_zones": [],
-    "fix": ""
+    "unmatched_before": 0.1232429625783481,
+    "unmatched_zones": [
+      "Badr City",
+      "Dokki",
+      "Qalyub"
+    ],
+    "fix": "Mapped legacy pickup/dropoff names to zones.zone_name via zones.legacy_name; row count preserved and zero unmatched zones remain."
   },
   "shift": {
-    "field": "est_fare or distance_km",
-    "day_estimate": "YYYY-MM-DD"
+    "field": "distance_km",
+    "day_estimate": "2026-08-27"
   },
   "leakage": {
-    "columns_removed": [],
-    "single_feature_auc": {}
+    "columns_removed": [
+      "actual_trip_time_min",
+      "cancel_reason",
+      "fare_final",
+      "support_ticket_flag"
+    ],
+    "single_feature_auc": {
+      "actual_trip_time_min": 1.0,
+      "cancel_reason": 1.0,
+      "fare_final": 1.0,
+      "support_ticket_flag": 0.6095297613719574
+    }
   },
   "mnar": {
     "weather_missing_share": null,
@@ -23,9 +37,9 @@
     "interpretation": "informative or random"
   },
   "confounding": {
-    "global_slope": null,
-    "within_slope": null,
-    "confounder": ""
+    "global_slope": -0.20581774475207296,
+    "within_slope": 0.49997518372613853,
+    "confounder": "zone_type"
   },
   "validation": {
     "logistic": {

@@ -18,9 +18,22 @@ import argparse
 
 import pandas as pd
 
+from prep import fix_distance_units, fix_zone_columns
+
+
+def prepare_request(df: pd.DataFrame) -> pd.DataFrame:
+    """Apply the Task 1 repairs to raw request rows.
+
+    Task 8 replaces the model call below, but every scorer must use these same
+    repairs: canonical zone names and kilometres after 2026-08-27.
+    """
+    df = fix_distance_units(df)
+    return fix_zone_columns(df)
+
 
 def predict(df: pd.DataFrame) -> pd.DataFrame:
     """Return a DataFrame with columns trip_id and p_fail."""
+    df = prepare_request(df)
     raise NotImplementedError("TODO: implement Task 8 prediction")
 
 
