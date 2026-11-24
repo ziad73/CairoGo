@@ -8,7 +8,7 @@ Private team repository: https://github.com/ziad73/CairoGo
 |---|---|---|---|
 | 1 | `20230152` | Leader | Task 1 audit, `results.json` integration, coordination |
 | 2 | `<ID>` | Modeling | Task 2 missingness, Task 3/3b models, Task 6 recent period |
-| 3 | `<ID>` | Unsupervised | Task 4 segments, Task 5 Local-k, dashboard |
+| 3 | `20230172` | Unsupervised | Task 4 segments, Task 5 Local-k, dashboard |
 | 4 | `<ID>` | Production | Task 8 `predict.py`, Part 2 analysis, dashboard data |
 | 5 | `<ID>` | Decisions & API | Task 7 reviews, Part 2 `policy.py`, FastAPI + Docker |
 
