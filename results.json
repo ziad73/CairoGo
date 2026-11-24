@@ -90,7 +90,11 @@
     "failure_reasons": []
   },
   "segment_interpretations": {
-    "0": "one sentence of at least 8 words with the numbers that justify it"
+    "0": "Repeated-failure customers: 3.7 requests on average with a 63.6% failure rate, 14.0% of the customer base and the highest risk of churn.",
+    "1": "Satisfied regulars: 41.1% of customers, only a 5.7% failure rate and an average fare of 90 EGP, the largest and healthiest group.",
+    "2": "Frequent riders: 12.3 requests per customer, more than three times the average, with a 17.6% failure rate and 16.0% of customers.",
+    "3": "Premium long-distance riders: 169 EGP average fare and 16.7 km average distance, both far above the pack, covering 15.7% of customers.",
+    "4": "Night owls: 79.4% of their requests are placed between 23:00 and 04:59, the lowest fares at 80 EGP, 13.2% of customers."
   },
   "review_disagreements": [
     {
@@ -107,17 +111,18 @@
   "nn_decision": "deploy or do_not_deploy",
   "segmentation": {
     "method": "kmeans",
-    "k": 4,
+    "k": 5,
     "features": [
-      "log_trips",
-      "mean_fare",
-      "night_share",
-      "cash_share"
+      "n_requests",
+      "fail_rate",
+      "avg_fare",
+      "avg_distance",
+      "night_share"
     ],
     "scaled": true,
-    "silhouette": 0.0,
-    "stability_ari": 0.0,
-    "stability_method": "mean ARI between 5 random seeds"
+    "silhouette": 0.291,
+    "stability_ari": 0.9965,
+    "stability_method": "mean ARI over all 10 pairs of 5 runs with random_state 0 to 4"
   },
   "decision": {
     "rules_version": "V4",
