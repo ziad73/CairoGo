@@ -1,7 +1,7 @@
 {
   "team_id": "20230152",
   "version": 2,
-  "self_reported_holdout_recall": null,
+  "self_reported_holdout_recall": 0.6379310344827587,
   "join": {
     "unmatched_before": 0.1232429625783481,
     "unmatched_zones": [
@@ -30,11 +30,11 @@
     }
   },
   "mnar": {
-    "weather_missing_share": null,
-    "weather_missing_fail_diff": null,
-    "rating_missing_share": null,
-    "rating_missing_fail_diff": null,
-    "interpretation": "informative or random"
+    "weather_missing_share": 0.06564551422319474,
+    "weather_missing_fail_diff": 0.04744174969237486,
+    "rating_missing_share": 0.10484738345139635,
+    "rating_missing_fail_diff": 0.061513614807917255,
+    "interpretation": "informative"
   },
   "confounding": {
     "global_slope": -0.20581774475207296,
@@ -43,23 +43,23 @@
   },
   "validation": {
     "logistic": {
-      "auc": null,
-      "recall_at_15": null,
-      "brier": null,
-      "cost": null
+      "auc": 0.8625878675592838,
+      "recall_at_15": 0.43007662835249044,
+      "brier": 0.11114942893870307,
+      "cost": 0.32022992768403485
     },
     "hgb": {
-      "auc": null,
-      "recall_at_15": null,
-      "brier": null,
-      "cost": null
+      "auc": 0.9500092063265524,
+      "recall_at_15": 0.6379310344827587,
+      "brier": 0.06641081838041399,
+      "cost": 0.1967365102911181
     },
     "knn_fixed": {
-      "k": null,
-      "auc": null,
-      "recall_at_15": null,
-      "brier": null,
-      "cost": null
+      "k": 25,
+      "auc": 0.8267929871578351,
+      "recall_at_15": 0.42049808429118773,
+      "brier": 0.12139796031893195,
+      "cost": 0.4118301501946968
     },
     "local_k": {
       "auc": null,
@@ -68,16 +68,19 @@
       "cost": null
     },
     "nn": {
-      "auc": null,
-      "recall_at_15": null,
-      "hidden_layers": [],
-      "early_stopping": null
+      "auc": 0.9264540049282479,
+      "recall_at_15": 0.5967432950191571,
+      "hidden_layers": [
+        64,
+        32
+      ],
+      "early_stopping": true
     }
   },
-  "knn_scaling": "scaled or unscaled",
+  "knn_scaling": "scaled",
   "investigation": {
-    "recall_before_fix": null,
-    "recall_after_fix": null
+    "recall_before_fix": 0.2406311637080868,
+    "recall_after_fix": 0.7120315581854043
   },
   "local_k": {
     "k_selected_on": "train_only",
@@ -101,10 +104,10 @@
     }
   ],
   "nn_scaling": {
-    "auc_scaled": null,
-    "auc_unscaled": null
+    "auc_scaled": 0.9264540049282479,
+    "auc_unscaled": 0.830056057278328
   },
-  "nn_decision": "deploy or do_not_deploy",
+  "nn_decision": "do_not_deploy",
   "segmentation": {
     "method": "kmeans",
     "k": 4,
