@@ -37,8 +37,8 @@
     "interpretation": "informative"
   },
   "confounding": {
-    "global_slope": -0.20581774475207296,
-    "within_slope": 0.49997518372613853,
+    "global_slope": -0.20581774475207648,
+    "within_slope": 0.4999751837261384,
     "confounder": "zone_type"
   },
   "validation": {
@@ -62,10 +62,10 @@
       "cost": 0.4118301501946968
     },
     "local_k": {
-      "auc": null,
-      "recall_at_15": null,
-      "brier": null,
-      "cost": null
+      "auc": 0.7486038539709221,
+      "recall_at_15": 0.3524904214559387,
+      "brier": 0.14205279015095812,
+      "cost": 0.5000927127758205
     },
     "nn": {
       "auc": 0.9264540049282479,
@@ -84,13 +84,27 @@
   },
   "local_k": {
     "k_selected_on": "train_only",
-    "n_resamples": null,
-    "delta_cost_mean": null,
-    "delta_cost_std": null,
-    "claim": "improves / no difference / worse",
-    "mean_k_by_zone_type": {},
-    "failure_case_trip_ids": [],
-    "failure_reasons": []
+    "n_resamples": 5,
+    "delta_cost_mean": 0.09310089020771514,
+    "delta_cost_std": 0.007381212441443767,
+    "claim": "worse",
+    "mean_k_by_zone_type": {
+      "airport": 2.549880164597512,
+      "downtown": 1.6958932884956535,
+      "midtown": 2.272623355384858,
+      "new_city": 3.5903498407106995,
+      "suburb": 2.9305095667179013
+    },
+    "failure_case_trip_ids": [
+      123788,
+      126921,
+      126960
+    ],
+    "failure_reasons": [
+      "Local-k gave p_fail=1.00 but the request actually succeeded; the nearest training points' consensus was inflated by a nearby failed request.",
+      "Local-k gave p_fail=0.00 but the request actually failed; the local neighbourhood was dominated by successful requests.",
+      "Local-k gave p_fail=0.00 but the request actually failed; the local neighbourhood was dominated by successful requests."
+    ]
   },
   "segment_interpretations": {
     "0": "Repeated-failure customers: 3.7 requests on average with a 63.6% failure rate, 14.0% of the customer base and the highest risk of churn.",
