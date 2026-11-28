@@ -1,0 +1,25 @@
+zone_name,legacy_name,zone_type,has_metro
+Downtown,Downtown,downtown,1
+Zamalek,Zamalek,downtown,1
+Garden City,Garden City,downtown,1
+Abdeen,Abdeen,downtown,1
+Shubra,Shubra,downtown,1
+Ramses,Ramses,downtown,1
+Maadi,Maadi,midtown,1
+Nasr City,Nasr City,midtown,1
+Heliopolis,Heliopolis,midtown,1
+Mohandessin,Mohandessin,midtown,0
+Dokki District,Dokki,midtown,0
+Agouza,Agouza,midtown,0
+New Cairo,New Cairo,new_city,0
+6th October,6th October,new_city,0
+Sheikh Zayed,Sheikh Zayed,new_city,0
+Shorouk,Shorouk,new_city,0
+Obour,Obour,new_city,0
+Madinaty,Madinaty,new_city,0
+Helwan,Helwan,suburb,0
+Tora,Tora,suburb,0
+Badr City District,Badr City,suburb,0
+Qalyub District,Qalyub,suburb,0
+Khanka,Khanka,suburb,0
+Cairo Airport,Cairo Airport,airport,0

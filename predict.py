@@ -1,40 +1,30 @@
-"""CairoGo request-failure predictor (skeleton).
+"""CairoGo request-failure predictor (Task 8).
 
 Contract (PREDICT_CONTRACT.md):
     python predict.py --input in.csv --output out.csv
-
-`in.csv` has the columns of holdout_inputs.csv.
-`out.csv` must be exactly: trip_id,p_fail (one row per input row).
-
-TODO (Task 8):
-  - load the saved model from models/ (do not read the pack CSVs);
-  - apply the zone-name and unit repairs found in the audit;
-  - handle unseen customers/drivers, unseen categories and missing values;
-  - return a finite probability in [0, 1] for every row.
 """
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
+import joblib
+import numpy as np
 
 import pandas as pd
 
-from prep import fix_distance_units, fix_zone_columns
+from features import build_features
 
 
-def prepare_request(df: pd.DataFrame) -> pd.DataFrame:
-    """Apply the Task 1 repairs to raw request rows.
-
-    Task 8 replaces the model call below, but every scorer must use these same
-    repairs: canonical zone names and kilometres after 2026-08-27.
-    """
-    df = fix_distance_units(df)
-    return fix_zone_columns(df)
-
-
+ROOT = Path(__file__).resolve().parent
 def predict(df: pd.DataFrame) -> pd.DataFrame:
     """Return a DataFrame with columns trip_id and p_fail."""
-    df = prepare_request(df)
-    raise NotImplementedError("TODO: implement Task 8 prediction")
+    X = build_features(df)
+    model = joblib.load(ROOT / "models" / "cairogo_model.joblib")["model"]
+    p = np.clip(model.predict_proba(X)[:,1], 0.0, 1.0)
+    return pd.DataFrame({
+        "trip_id": df["trip_id"].values,
+        "p_fail": p
+    })
 
 
 def main() -> None:
