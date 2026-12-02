@@ -23,9 +23,64 @@ c.metric("Budget used (EGP)", f"{summ.get('total_cost', 0):,.0f} / {summ.get('bu
 d.metric("Estimated benefit (EGP)", f"{summ.get('est_benefit_total', 0):,.0f}")
 
 st.header("1. Failure-risk summary and model comparison")
+
+# Risk summary using the team's holdout predictions
+hp_path = rd("holdout_predictions.csv")
+
+if os.path.exists(hp_path):
+    hp = pd.read_csv(hp_path)
+
+    if len(hp) and "p_fail" in hp.columns:
+        hp["p_fail"] = pd.to_numeric(hp["p_fail"], errors="coerce")
+        risks = hp["p_fail"].dropna()
+
+        if len(risks):
+            c1, c2, c3, c4 = st.columns(4)
+
+            c1.metric("Holdout requests", f"{len(hp):,}")
+            c2.metric("Mean failure risk", f"{risks.mean():.1%}")
+            c3.metric(
+                "High risk (p >= 0.5)",
+                f"{(risks >= 0.5).mean():.1%}"
+            )
+            c4.metric(
+                "Top-15% risk cut-off",
+                f"{risks.quantile(0.85):.3f}"
+            )
+        else:
+            st.info("No valid probability predictions found.")
+    else:
+        st.info("holdout_predictions.csv is empty or missing p_fail.")
+else:
+    st.info("holdout_predictions.csv not found - run predict.py first.")
+
+# Model comparison on the time-based validation split
 v = res.get("validation", {})
-rows = [{"model": k, "AUC": m.get("auc"), "recall@15%": m.get("recall_at_15")} for k, m in v.items() if isinstance(m, dict) and "auc" in m]
-st.dataframe(pd.DataFrame(rows)) if rows else st.info("TODO: show your fair time-based model comparison")
+
+rows = [
+    {
+        "model": k,
+        "AUC": round(m.get("auc", float("nan")), 4),
+        "recall@15%": round(m.get("recall_at_15", float("nan")), 4),
+        "Brier (lower better)": round(m["brier"], 4) if "brier" in m else "n/a",
+        "note": "Final model" if k == "hgb" else "",
+    }
+    for k, m in v.items()
+    if isinstance(m, dict) and "auc" in m
+]
+
+if rows:
+    st.dataframe(pd.DataFrame(rows), hide_index=True)
+else:
+    st.info("Validation model comparison is not available.")
+
+st.caption(
+    "Validation uses the last 20% of trips in time order "
+    "(5,393 requests, 1,044 failures). "
+    "Recall@15% measures the share of failures caught among "
+    "the riskiest 15% of requests. Brier = prediction error; lower is better."
+)
+
 
 st.header("2. Requests to act on first")
 st.dataframe(dec[dec.action != "NO_ACTION"].sort_values("est_benefit", ascending=False).head(15))
