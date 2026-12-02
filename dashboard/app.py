@@ -91,7 +91,34 @@ eb = (res.get("decision", {}).get("public_holdout", {}) or {}).get("est_benefit"
 st.dataframe(pd.DataFrame([eb]).T.rename(columns={0: "estimated benefit (EGP)"})) if eb else st.info("TODO: baselines vs your policy")
 
 st.header("4. Customer segments")
-st.info("TODO: show your segments (size, profile) and whether they helped the decisions")
+seg = pd.read_csv(rd("segments.csv")) if os.path.exists(rd("segments.csv")) else pd.DataFrame(columns=["customer_id", "cluster"])
+interp = res.get("segment_interpretations", {})
+seg_info = res.get("segmentation", {})
+
+if len(seg):
+    sizes = seg.groupby("cluster").agg(customers=("customer_id", "size")).reset_index()
+    sizes["share"] = (sizes["customers"] / sizes["customers"].sum()).map("{:.1%}".format)
+    sizes["profile"] = sizes["cluster"].astype(str).map(interp)
+    st.dataframe(sizes, hide_index=True)
+    st.caption(
+        f"K-means, k={seg_info.get('k', '?')}, silhouette={seg_info.get('silhouette', float('nan')):.3f}, "
+        f"stability (mean ARI)={seg_info.get('stability_ari', float('nan')):.4f}; "
+        f"every cluster holds 2%-80% of the {len(seg):,} customers."
+    )
+else:
+    st.info("segments.csv not found - run the Task 4 notebook cells first.")
+
+# "Did they help the decisions?" - only shown once the Check C experiment has really run
+sa = res.get("decision", {}).get("segments_analysis", {}) or {}
+if sa.get("validation"):
+    st.write(f"**Segments test:** the policy **{sa.get('claim')}** "
+             f"(difference {sa.get('difference'):+.4f} ± {sa.get('difference_std'):.4f} estimated EGP, 2-std rule).")
+else:
+    st.caption("Segments policy test (policy with vs without segments): appears here once the decision policy runs.")
 
 st.header("5. Recommendation")
-st.success("TODO: one operational recommendation a manager could act on")
+st.success(
+    "Give new-city requests their own, more conservative rule: the model misses 80% of "
+    "new-city failures outside the riskiest 15% (miss rate 0.80 vs 0.14 at airports). "
+    "Hold extra outreach capacity for new_city until the model catches up on that area."
+)
