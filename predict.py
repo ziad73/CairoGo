@@ -14,7 +14,7 @@ import pandas as pd
 
 from features import build_features
 
-
+# predict how likely the request will fail
 ROOT = Path(__file__).resolve().parent
 def predict(df: pd.DataFrame) -> pd.DataFrame:
     """Return a DataFrame with columns trip_id and p_fail."""

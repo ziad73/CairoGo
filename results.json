@@ -115,10 +115,34 @@
   },
   "review_disagreements": [
     {
-      "review_id": null,
-      "nb_pred": "",
-      "svm_pred": "",
-      "why": ""
+      "review_id": "8700b87b67",
+      "nb_pred": "Very good",
+      "svm_pred": "Excellent",
+      "why": "Both are positive, but 'best' and 'the best' are strong Excellent cues for the SVM, while Naive Bayes spreads its probability over many food nouns such as 'burger', 'fries' and 'fast food' as it assumes independence between words so it has lower probability than SVM."
+    },
+    {
+      "review_id": "03361bc283",
+      "nb_pred": "Very good",
+      "svm_pred": "Excellent",
+      "why": "The rating label is Bad but both models miss the negation. SVM treats the shouted 'WOW' and 'YUMMM' as strong praise even though the reviewer says 'did not have a WOW' meaning that it was a negative review, while Naive Bayes gave very good meaning it gave a higher score to 'next time' assuming it is a positive phrase."
+    },
+    {
+      "review_id": "19b1b15004",
+      "nb_pred": "Very good",
+      "svm_pred": "Excellent",
+      "why": "The SVM's strongest cue where the nouns 'hours', which were understood to be words in praise of convenient opening times, while the complaint words 'absurd', 'closed' and 'substandard' were rare so got fewer values. Naive Bayes is very good due to the positive words 'sandwich' and 'students' which were repeated more than once."
+    },
+    {
+      "review_id": "daae7625a8",
+      "nb_pred": "Very good",
+      "svm_pred": "Bad",
+      "why": "The review was bad which was correctly classified by SVM. While Naive Bayes counts the positive word 'great' even though it appears inside 'not that great', and also picks up 'atmosphere' while SVM has learned that 'is not' and 'the worst' are negative cues."
+    },
+    {
+      "review_id": "97b6249dd4",
+      "nb_pred": "Very good",
+      "svm_pred": "Excellent",
+      "why": "The review contains both positive reviews 'Delish', 'amazing' and negative reviews 'Yuck', 'disappointing'. The positive words like 'amazing' and 'Very good' push the SVM to be Excellent, while Naive Bayes counts 'eggs', 'breakfast' and 'delish' with the other positive reviews so becomes Very good."
     }
   ],
   "nn_scaling": {
@@ -143,34 +167,64 @@
   },
   "decision": {
     "rules_version": "V4",
-    "policy_name": "",
+    "policy_name": "loss_reduction_policy",
     "public_holdout": {
-      "n_requests": 0,
-      "capacity": 0,
-      "budget": 0,
-      "n_actions": 0,
-      "total_cost": 0,
+      "n_requests": 2824,
+      "capacity": 423,
+      "budget": 8472.0,
+      "n_actions": 423,
+      "total_cost": 8160.0,
       "est_benefit": {
         "no_action": 0,
-        "top_risk_contact": 0,
-        "cost_aware": 0,
-        "proposed": 0
+        "top_risk_contact": 3442.11,
+        "cost_aware": 8372.36,
+        "proposed": 8738.93
       }
     },
     "segments_analysis": {
-      "validation": "",
-      "policy_without_segments_sim": 0,
-      "policy_with_segments_sim": 0,
-      "difference": 0,
-      "difference_std": 0,
+      "validation": "recent_labelled (3,457 requests); customer history built from trips.csv only",
+      "policy_without_segments_sim": 6405.5,
+      "policy_with_segments_sim": 6214.0,
+      "difference": -191.5,
+      "difference_std": 186.19,
       "claim": "no_difference",
-      "explanation": "",
+      "explanation": "Compared on recent_labelled (3,457 requests) with the customer history built from trips.csv only. Without segments the proposed policy fills the 518 action slots by estimated benefit. With segments the same slots are shared between clusters in proportion to each cluster's average estimated loss. Simulated benefit (true labels) without segments 6405.50 EGP, with segments 6214.00 EGP, difference -191.50 EGP with bootstrap std 186.19 EGP (500 resamples, seed 42). The 2-std rule gives 'no_difference'. Estimated benefit is simulated under the published assumptions, not observed profit.",
       "segment_table": [
         {
+          "cluster": -1,
+          "n_requests": 107,
+          "mean_est_loss": 51.1215,
+          "share_actioned": 0.028
+        },
+        {
           "cluster": 0,
-          "n_requests": 0,
-          "mean_est_loss": 0,
-          "share_actioned": 0
+          "n_requests": 264,
+          "mean_est_loss": 77.9545,
+          "share_actioned": 0.1591
+        },
+        {
+          "cluster": 1,
+          "n_requests": 896,
+          "mean_est_loss": 98.6607,
+          "share_actioned": 0.1272
+        },
+        {
+          "cluster": 2,
+          "n_requests": 921,
+          "mean_est_loss": 163.8762,
+          "share_actioned": 0.1737
+        },
+        {
+          "cluster": 3,
+          "n_requests": 368,
+          "mean_est_loss": 105.625,
+          "share_actioned": 0.125
+        },
+        {
+          "cluster": 4,
+          "n_requests": 268,
+          "mean_est_loss": 89.4403,
+          "share_actioned": 0.2164
         }
       ]
     },

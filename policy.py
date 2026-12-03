@@ -13,70 +13,125 @@ No network, no installs, no writes except --output / --summary. Must be determin
 import argparse, json, math, os
 import numpy as np, pandas as pd
 
+# read the decision rules json file and extracts the cost and effectiveness of each action
 HERE = os.path.dirname(os.path.abspath(__file__))
 RULES = json.load(open(os.path.join(HERE, "DECISION_RULES.json")))
 ACTIONS = list(RULES["actions"])
 COST = {a: RULES["actions"][a]["cost"] for a in ACTIONS}
 EFF = {a: RULES["actions"][a]["effectiveness"] for a in ACTIONS}
 
-
+# the capacity of the number of requests that can be processed
 def capacity(n): return int(math.floor(RULES["capacity_share"] * n + 1e-9))      # complete - do not change
 def budget(n): return RULES["budget_per_request"] * n                              # complete - do not change
 
-
+# check if an action is eligible , reassign has a condition that wait time is known and must be greater than 5
 def eligible(req, action):                                                         # complete - do not change
     if action == "REASSIGN_DRIVER":
         e = pd.to_numeric(req.eta_estimate_min, errors="coerce"); return (e.notna() & (e > 5)).to_numpy()
     return np.ones(len(req), dtype=bool)
 
 
+# sort the scores descendingly, if two tie scores take smaller id first
 def order(score, trip_id):                                                          # complete: published tie-break
     return np.lexsort((np.asarray(trip_id), -np.asarray(score)))
 
 
+# work out each request's completed trips and estimated loss
 def est_loss(req, history):
     """Estimated failure loss in EGP for every request (see DECISION_RULES.json 'loss')."""
-    # TODO: map each request's customer_id to completed_trips (unknown customer = 0), cap at trip_cap, then base_loss + per_completed_trip * trips
-    raise NotImplementedError("TODO: map each request's customer_id to completed_trips (unknown c")
+    trips = req["customer_id"].map(history).fillna(0)  # look up the customer's completed trips, unknown customer -> 0
+    trips = trips.clip(upper=RULES["loss"]["trip_cap"]).astype(int)  # stop at 15 trips
+    loss = (RULES["loss"]["base_loss"]  # then calculate loss starting from the base of 50 egp
+            + RULES["loss"]["per_completed_trip"] * trips)  # add 10 egp for every completed trip
+    return trips.to_numpy(), loss.to_numpy(float)  # return one array of trips and one array of losses
 
 
+# calculate the estimated incremental benefit
 def eib(p, loss, action):
     """Estimated incremental benefit of one action: p_fail * effectiveness * loss - cost (NO_ACTION = 0)."""
-    # TODO: implement the formula from DECISION_NOTES.md
-    raise NotImplementedError("TODO: implement the formula from DECISION_NOTES.md")
+    p = np.asarray(p, dtype=float)  # make sure the failure probabilities are floats
+    loss = np.asarray(loss, dtype=float)  # make sure the losses are floats
+    if action == "NO_ACTION":  # doing nothing is the reference point
+        return np.zeros(len(p))  # so its benefit is always zero
+    return p * EFF[action] * loss - COST[action]
 
 
 def no_action(req, p, loss): return np.array(["NO_ACTION"] * len(req), dtype=object)   # baseline 1 (complete)
 
 
+# baseline 2: call the riskiest customers only
 def top_risk_contact(req, p, loss):
     """Baseline 2: the floor(15% N) highest p_fail requests get CONTACT_CUSTOMER, everything else NO_ACTION."""
-    # TODO: use order(p, req.trip_id) and capacity(len(req))
-    raise NotImplementedError("TODO: use order(p, req.trip_id) and capacity(len(req))")
+    actions = np.array(["NO_ACTION"] * len(req), dtype=object)  # start with no action
+    k = capacity(len(req))  # get the number of actions the 15 percent rule allows
+    actions[order(p, req["trip_id"])[:k]] = "CONTACT_CUSTOMER"  # give the k highest risks a call
+    return actions  # return one action per request
 
 
+# pick the best affordable action for each request
 def best_action(req, p, loss, lam=0.0):
     """For each request: the eligible action with the highest positive EIB - lam * cost (NO_ACTION if none)."""
-    # TODO: loop over the three real actions, ignore ineligible ones and those with EIB <= 0
-    raise NotImplementedError("TODO: loop over the three real actions, ignore ineligible ones and")
+    actions = np.array(["NO_ACTION"] * len(req), dtype=object)  # start with no action everywhere
+    best_value = np.zeros(len(req))
+    for act in [a for a in ACTIONS if a != "NO_ACTION"]:  # try the three actions
+        value = eib(p, loss, act) - lam * COST[act]  # calculate the benefit
+        take = eligible(req, act) & (value > best_value)  # check if the benefit is positive and has the best value
+        actions[take] = act  # store the action
+        best_value[take] = value[take]  # store the new best score
+    return actions  # return one action per request
 
 
+# baseline 3: best action per request, then fill by benefit
 def cost_aware(req, p, loss):
     """Baseline 3: each request's best positive-EIB action; take requests by that EIB (published order) until capacity;
     skip a request whose action no longer fits the remaining budget (no downgrade)."""
-    # TODO: implement exactly as described in DECISION_NOTES.md
-    raise NotImplementedError("TODO: implement exactly as described in DECISION_NOTES.md")
+    n = len(req)  # number of requests in this batch
+    actions = np.array(["NO_ACTION"] * n, dtype=object)  # start with no action everywhere
+    best = best_action(req, p, loss)  # each request's best positive-benefit action
+    value = np.array([eib([p[i]], [loss[i]], best[i])[0]  # the benefit of that action
+    if best[i] != "NO_ACTION" else 0.0 for i in range(n)])  # benefit is zero if no action
+    remaining, used, cap = budget(n), 0, capacity(n)
+    for i in order(value, req["trip_id"]):  # highest benefit first, ties by trip id
+        if used >= cap or value[i] <= 0:  # stop when capacity is full or benefits run out
+            break
+        act = best[i]  # the action this request wants
+        if COST[act] <= remaining:  # only take it if there is enough budget
+            actions[i] = act
+            remaining -= COST[act]  # subtract its cost from the budget
+            used += 1  # count one more action
+    return actions  # return one action per request
 
 
 def proposed(req, p, loss):
     """YOUR policy. It must respect every constraint. It does not have to beat the baselines (explain honestly if it does not)."""
     # TODO: design your own policy (example idea: put a price lam on each EGP of budget)
-    raise NotImplementedError("TODO: design your own policy (example idea: put a price lam on eac")
-
+    """Our policy: charge a pretend price of 0.2 EGP per 1 EGP of budget, then fill by real benefit."""
+    n = len(req)  # number of requests in this batch
+    actions = np.array(["NO_ACTION"] * n, dtype=object)
+    lam = 0.2  # act as an extra penalty
+    best = best_action(req, p, loss, lam=lam)  # best action after charging that price
+    value = np.array([eib([p[i]], [loss[i]], best[i])[0]  # benefit of the chosen action
+    if best[i] != "NO_ACTION" else 0.0 for i in range(n)])  # zero when there is no action
+    remaining, used, cap = budget(n), 0, capacity(n)  # money left, actions used, action limit
+    for i in order(value, req["trip_id"]):  # highest real benefit first, ties by trip id
+        if used >= cap or value[i] <= 0:  # stop when capacity is full or benefits run out
+            break
+        for act in (best[i], "CONTACT_CUSTOMER"):  # try the chosen action, then the cheap fallback
+            if act == "NO_ACTION" or not eligible(req, act)[i]:
+                continue
+            if eib([p[i]], [loss[i]], act)[0] <= 0:  # skip actions that would lose money
+                continue
+            if COST[act] <= remaining:  # only take it if the budget still covers it
+                actions[i] = act
+                remaining -= COST[act]
+                used += 1
+                break
+    return actions
 
 POLICIES = {"no_action": no_action, "top_risk_contact": top_risk_contact, "cost_aware": cost_aware, "proposed": proposed}
 
 
+# check the selected actions to make sure they follow the policy
 def check(req, actions):                                                              # complete - do not change
     a = pd.Series(actions, dtype=object); bad = []
     if not a.isin(ACTIONS).all(): bad.append("unknown action")
