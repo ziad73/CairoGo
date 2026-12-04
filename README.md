@@ -102,9 +102,11 @@ Build the ZIP from the repository root and exclude local data:
 
 ```bash
 zip -r "T_<leaderID>.zip" \
-  README.md team.csv team_analysis.ipynb results.json predict.py prep.py policy.py \
+  README.md team.csv team_analysis.ipynb results.json \
+  predict.py features.py prep.py policy.py \
   DECISION_RULES.json holdout_predictions.csv segments.csv decisions.csv \
-  customer_history.csv models service dashboard
+  customer_history.csv models service dashboard .dockerignore \
+  -x "*/__pycache__/*" "*.pyc" "*/.ipynb_checkpoints/*"
 ```
 
 Then format-check with the supplied tool:
