@@ -4,15 +4,15 @@ Private team repository: https://github.com/ziad73/CairoGo
 
 ## Team
 
-| # | Student ID | Role | Primary tasks |
+| # | Member | Role | Contributions |
 |---|---|---|---|
-| 1 | `20230152` | Leader | Task 1 audit, `results.json` integration, coordination |
-| 2 | `<ID>` | Modeling | Task 2 missingness, Task 3/3b models, Task 6 recent period |
-| 3 | `20230172` | Unsupervised | Task 4 segments, Task 5 Local-k, dashboard |
-| 4 | `<ID>` | Production | Task 8 `predict.py`, Part 2 analysis, dashboard data |
-| 5 | `<ID>` | Decisions & API | Task 7 reviews, Part 2 `policy.py`, FastAPI + Docker |
+| 1 | Ziad | M1 — Lead, audit & service | Task 1 audit, `results.json` integration, validation contract, FastAPI + Docker packaging |
+| 2 | IsRaa | M2 — Modeling | Task 2 missingness, Task 3/3b models, Task 6 recent period |
+| 3 | Salma | M3 — Unsupervised | Task 4 segments, Task 5 Local-k |
+| 4 | Menna | M4 — Production & dashboard | Task 8 `predict.py`, Part 2 analysis, dashboard |
+| 5 | Nourhan | M5 — Decisions | Task 7 reviews, Part 2 `policy.py`, `customer_history.csv` |
 
-Put the leader first and keep `team.csv` identical to this roster. Replace each `<ID>` and add the remaining rows to `team.csv` as members confirm.
+Student IDs are listed in [`team.csv`](team.csv), leader first.
 
 ## Data setup (local only, never committed)
 
@@ -56,8 +56,9 @@ M1 fixes this so every model is comparable:
 ├── team_analysis.ipynb        required evidence notebook
 ├── results.json               machine-graded answers
 ├── predict.py                 request scorer
+├── features.py                request feature builder used by predict.py
 ├── prep.py                    shared Task 1 repairs (zones, units)
-├── policy.py                  decision policy (starter TODOs)
+├── policy.py                  decision policy (proposed)
 ├── DECISION_RULES.json        unchanged copy
 ├── holdout_predictions.csv    trip_id,p_fail
 ├── segments.csv               customer_id,cluster
