@@ -115,16 +115,3 @@ Then format-check with the supplied tool:
 ```bash
 python CairoGo_common/check_submission.py team "T_<leaderID>.zip" data/CairoGo_pack_vXX
 ```
-
-## Workflow
-
-- One branch per task, PR into `main`, one reviewer who is not the author.
-- Commit messages start with the task number, e.g. `task1: fix legacy zone names`.
-- Tag checkpoints: `checkpoint-audit`, `model-freeze`, `submission-v1`.
-
-## Integrity
-
-- Team code and results stay inside this repository.
-- Never commit raw trips, holdout data, labelled review text, secrets, or credentials.
-- Never copy individual Part 0 notebooks or memos between members.
-- A public repository counts as sharing and is penalised.
