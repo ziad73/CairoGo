@@ -88,8 +88,10 @@ st.dataframe(dec[dec.action != "NO_ACTION"].sort_values("est_benefit", ascending
 st.header("3. Recommended actions and budget")
 st.bar_chart(dec.action.value_counts())
 eb = (res.get("decision", {}).get("public_holdout", {}) or {}).get("est_benefit", {})
-st.dataframe(pd.DataFrame([eb]).T.rename(columns={0: "estimated benefit (EGP)"})) if eb else st.info("TODO: baselines vs your policy")
-
+if eb:
+    st.dataframe(pd.DataFrame([eb]).T.rename(columns={0: "estimated benefit (EGP)"}))
+else:
+    st.info("TODO: baselines vs your policy")
 st.header("4. Customer segments")
 seg = pd.read_csv(rd("segments.csv")) if os.path.exists(rd("segments.csv")) else pd.DataFrame(columns=["customer_id", "cluster"])
 interp = res.get("segment_interpretations", {})
