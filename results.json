@@ -124,25 +124,25 @@
       "review_id": "03361bc283",
       "nb_pred": "Very good",
       "svm_pred": "Excellent",
-      "why": "The rating label is Bad but both models miss the negation. SVM treats the shouted 'WOW' and 'YUMMM' as strong praise even though the reviewer says 'did not have a WOW' meaning that it was a negative review, while Naive Bayes gave very good meaning it gave a higher score to 'next time' assuming it is a positive phrase."
+      "why": "The rating label is Bad but both models miss the negation where SVM treats the shouted 'WOW' and 'YUMMM' as strong praise even though the reviewer says 'did not have a WOW' meaning that it was a negative review, while Naive Bayes gave very good meaning it gave a higher score to 'next time' assuming it is a positive phrase."
     },
     {
       "review_id": "19b1b15004",
       "nb_pred": "Very good",
       "svm_pred": "Excellent",
-      "why": "The SVM's strongest cue where the nouns 'hours', which were understood to be words in praise of convenient opening times, while the complaint words 'absurd', 'closed' and 'substandard' were rare so got fewer values. Naive Bayes is very good due to the positive words 'sandwich' and 'students' which were repeated more than once."
+      "why": "The SVM's strongest cue were the nouns 'hours', which were understood to be words in appreciation of opening times, while the complaint words 'absurd', 'closed' and 'substandard' were rare so got fewer values, while  Naive Bayes is very good due to the positive words 'sandwich' and 'students' which were repeated more than once."
     },
     {
       "review_id": "daae7625a8",
       "nb_pred": "Very good",
       "svm_pred": "Bad",
-      "why": "The review was bad which was correctly classified by SVM. While Naive Bayes counts the positive word 'great' even though it appears inside 'not that great', and also picks up 'atmosphere' while SVM has learned that 'is not' and 'the worst' are negative cues."
+      "why": "The review was bad which was correctly classified by SVM while Naive Bayes counts the positive word 'great' even though it appears inside 'not that great', and also picks up 'atmosphere' while SVM has learned that 'is not' and 'the worst' are negative cues."
     },
     {
       "review_id": "97b6249dd4",
       "nb_pred": "Very good",
       "svm_pred": "Excellent",
-      "why": "The review contains both positive reviews 'Delish', 'amazing' and negative reviews 'Yuck', 'disappointing'. The positive words like 'amazing' and 'Very good' push the SVM to be Excellent, while Naive Bayes counts 'eggs', 'breakfast' and 'delish' with the other positive reviews so becomes Very good."
+      "why": "The review contains both positive reviews 'Delish', 'amazing' and negative reviews 'Yuck', 'disappointing' so positive words like 'amazing' and 'Very good' push the SVM to be Excellent, while Naive Bayes counts 'eggs', 'breakfast' and 'delish' with the other positive reviews so becomes Very good."
     }
   ],
   "nn_scaling": {
