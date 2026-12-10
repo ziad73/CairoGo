@@ -59,6 +59,11 @@ M1 fixes this so every model is comparable:
 ├── features.py                request feature builder used by predict.py
 ├── prep.py                    shared Task 1 repairs (zones, units)
 ├── policy.py                  decision policy (proposed)
+├── build_history.py           rebuild customer_history.csv
+├── build_lookups.py           rebuild model lookup tables
+├── m2_pipeline.py             Task 2/3 modeling helpers used by the notebook
+├── m4_part2.py                Part 2 analysis helpers used by the notebook
+├── task5_local_k.py           Task 5 Local-k implementation used by the notebook
 ├── DECISION_RULES.json        unchanged copy
 ├── holdout_predictions.csv    trip_id,p_fail
 ├── segments.csv               customer_id,cluster
@@ -105,6 +110,7 @@ Build the ZIP from the repository root and exclude local data:
 zip -r "T_<leaderID>.zip" \
   README.md team.csv team_analysis.ipynb results.json \
   predict.py features.py prep.py policy.py \
+  build_history.py build_lookups.py m2_pipeline.py m4_part2.py task5_local_k.py \
   DECISION_RULES.json holdout_predictions.csv segments.csv decisions.csv \
   customer_history.csv models service dashboard .dockerignore \
   -x "*/__pycache__/*" "*.pyc" "*/.ipynb_checkpoints/*"
